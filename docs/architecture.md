@@ -125,7 +125,7 @@ TanStack Query cache (`src/features/tasks/api.ts`).
 ```
 src/
 ├─ main.tsx        picks the root: the app, or the quick question window
-├─ app/            router, navigation, shell (sidebar, topbar, ⌘K palette, task drawer)
+├─ app/            router, navigation (the spaces and their tabs), shell (sidebar, topbar, ⌘K palette, task drawer)
 ├─ features/<x>/   one folder per feature:
 │    ├─ <x>-page.tsx      the route's page
 │    ├─ api.ts            TanStack Query options, mutations and hooks
@@ -143,6 +143,16 @@ src/
 └─ lib/            bindings.ts (generated), api.ts (unwrap, errors), utils
 ```
 
+### Spaces
+
+The sidebar has four spaces (Chat, Models, API, Performance) and Settings.
+A space with tabs is a layout route (`Space`: its title and tabs) with a
+route per tab, each with its own address; `src/app/navigation.ts` lists
+them, for the sidebar, the ⌘K palette and `router.tsx`. Pages use `Page`,
+which leaves the title to the space when it's one of its tabs. A page that
+moves keeps its old address in `MOVED` (redirected); a test checks every
+tab and old address has a page.
+
 ## Adding a feature
 
 1. Add the domain method to a trait in `calcine-core` and implement it in
@@ -151,8 +161,8 @@ src/
    `src-tauri/src/ipc/mod.rs`.
 3. Run `cargo test -p calcine` to regenerate `src/lib/bindings.ts` (CI fails if
    it's stale).
-4. Build the UI in `src/features/<feature>/` and, for a new page, add its route
-   in `src/app/router.tsx` and its entry in `src/app/navigation.ts`.
+4. Build the UI in `src/features/<feature>/` and, for a new page, add it as a
+   tab of a space (or a space) in `src/app/navigation.ts` and `src/app/router.tsx`.
 
 ## Tests that link Tauri
 
