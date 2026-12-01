@@ -1,0 +1,135 @@
+/* The website's documentation pages (scripts/site-docs.ts), on top of style.css. */
+
+.docs {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 48px;
+  padding-top: 40px;
+  padding-bottom: 96px;
+}
+
+.docs-side {
+  position: sticky;
+  top: 88px;
+  align-self: start;
+  display: grid;
+  gap: 16px;
+}
+
+.docs-kicker {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.docs-nav {
+  display: grid;
+  gap: 2px;
+}
+
+.docs-nav a {
+  padding: 6px 10px;
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.docs-nav a:hover {
+  color: var(--fg);
+  background: var(--card-2);
+}
+
+.docs-nav a[aria-current="page"] {
+  color: var(--fg);
+  background: var(--card-2);
+  font-weight: 600;
+}
+
+.docs-agents {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.docs-agents a,
+.docs-content a {
+  color: var(--primary);
+}
+
+.docs-content {
+  min-width: 0;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.docs-content h1 {
+  margin: 0 0 16px;
+  font-size: 34px;
+  letter-spacing: -0.02em;
+}
+
+.docs-content h2 {
+  margin: 44px 0 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+  font-size: 22px;
+}
+
+.docs-content h3 {
+  margin: 28px 0 8px;
+  font-size: 17px;
+}
+
+.docs-content pre {
+  overflow-x: auto;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--card);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.docs-content table {
+  display: block;
+  overflow-x: auto;
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.docs-content th,
+.docs-content td {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.docs-content th {
+  background: var(--card-2);
+}
+
+.docs-content li + li {
+  margin-top: 4px;
+}
+
+@media (max-width: 860px) {
+  .docs {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    padding-top: 24px;
+  }
+  .docs-side {
+    position: static;
+  }
+  .docs-nav {
+    display: flex;
+    flex-wrap: wrap;
+  }
+}

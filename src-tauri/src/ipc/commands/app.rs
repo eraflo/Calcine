@@ -37,7 +37,12 @@ pub fn set_language(app: AppHandle, locale: State<'_, Locale>, language: Languag
 }
 
 /// Sites Calcine links to (release notes, model pages).
-const LINK_HOSTS: &[&str] = &["github.com", "huggingface.co", "aihub.qualcomm.com"];
+const LINK_HOSTS: &[&str] = &[
+    "github.com",
+    "eraflo.github.io",
+    "huggingface.co",
+    "aihub.qualcomm.com",
+];
 
 /// Open a release notes or model page in the default browser. Only HTTPS
 /// links to the sites Calcine itself links to are opened.

@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import {
   Activity,
+  BookOpen,
   Compass,
   Cpu,
   Gauge,
@@ -25,6 +26,7 @@ export const mainNavigation = [
   { to: "/activity", label: "nav_activity", icon: Activity },
   { to: "/hardware", label: "nav_hardware", icon: Cpu },
   { to: "/benchmark", label: "nav_benchmark", icon: Gauge },
+  { to: "/docs", label: "nav_docs", icon: BookOpen },
 ] as const satisfies readonly NavItem[];
 
 export const settingsNavigation = {

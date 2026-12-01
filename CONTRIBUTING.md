@@ -75,6 +75,15 @@ Tests against the real GenieX are opt-in:
 
 See [docs/architecture.md](docs/architecture.md) for the code layout.
 
+## The API reference
+
+`docs/api/*.md` documents the HTTP API and `calcine-cli` for people and AI
+agents. The same files are built into Calcine (served at `/llms.txt`, printed
+by `calcine-cli docs`), shown on the app's Documentation page, and published on
+the website by `scripts/site-docs.ts`. Change them with the API or the CLI. A
+new page goes in `docs.rs` (`calcine-gateway`), `src/features/docs/lib/pages.ts`
+and `scripts/lib/site-docs.ts`; tests check the three agree.
+
 ## Adding a feature
 
 1. Domain logic goes in `crates/calcine-core` or an adapter crate, never directly

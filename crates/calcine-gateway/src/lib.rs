@@ -15,6 +15,7 @@ mod audio;
 pub mod battery;
 mod caller;
 mod context;
+pub mod docs;
 mod error;
 pub mod keys;
 pub mod log;

@@ -10,6 +10,7 @@ import { ActivityPage } from "@/features/activity/activity-page";
 import { BenchmarkPage } from "@/features/benchmark/benchmark-page";
 import { ChatPage } from "@/features/chat/chat-page";
 import { DiscoverPage } from "@/features/discover/discover-page";
+import { DocsPage } from "@/features/docs/docs-page";
 import { HardwarePage } from "@/features/hardware/hardware-page";
 import { LibraryPage } from "@/features/library/library-page";
 import { ServerPage } from "@/features/server/server-page";
@@ -41,6 +42,7 @@ const routeTree = rootRoute.addChildren([
   page("/activity", ActivityPage),
   page("/hardware", HardwarePage),
   page("/benchmark", BenchmarkPage),
+  page("/docs", DocsPage),
   page("/settings", SettingsPage),
   page("/welcome", WelcomePage),
 ]);

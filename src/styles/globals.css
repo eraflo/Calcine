@@ -250,6 +250,15 @@
     font-size: 12px;
     line-height: 1.6;
   }
+  /* The reference: long pages, sections set apart. */
+  .docs-markdown h2 {
+    margin-top: 1.75em;
+    padding-bottom: 0.3em;
+    border-bottom: 1px solid var(--border);
+  }
+  .docs-markdown h3 {
+    margin-top: 1.4em;
+  }
   .markdown table {
     border-collapse: collapse;
     font-size: 0.95em;

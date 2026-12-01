@@ -1,3 +1,4 @@
+mod docs;
 mod manage;
 mod metrics;
 mod ollama;
@@ -15,6 +16,8 @@ use crate::error::api_error;
 use crate::security::{self, Listener};
 use crate::state::AppState;
 
+pub use self::docs::is_docs;
+
 /// Base64 images and audio can be large.
 const BODY_LIMIT: usize = 64 * 1024 * 1024;
 
@@ -24,6 +27,7 @@ pub fn router(app: Arc<AppState>, listener: Listener) -> Router {
     let routes = Router::new()
         .merge(openai::router())
         .merge(manage::router())
+        .merge(docs::router())
         .merge(metrics::router())
         .merge(ollama::router());
     let routes = match listener {

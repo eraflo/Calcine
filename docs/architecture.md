@@ -58,11 +58,12 @@ calcine-geniex/src/
 
 calcine-gateway/src/
 ├─ security/   mod.rs (Host, Origin, auth middleware) · sanitize.rs (file paths, URLs)
-├─ routes/     openai.rs (/v1) · ollama.rs (/api) · manage.rs (/calcine/v1) · metrics.rs
+├─ routes/     openai.rs (/v1) · ollama.rs (/api) · manage.rs (/calcine/v1) · metrics.rs · docs.rs
 ├─ proxy.rs    forwarding and streaming to geniex serve, the request rewritten first
 ├─ aliases.rs  model aliases · battery.rs (battery saver: fewer tokens on battery)
 ├─ ollama.rs   Ollama ⇄ OpenAI translation · structured/ (response_format, tools)
 ├─ context.rs  forget what doesn't fit · transcribe.rs · audio.rs (speech to text)
+├─ docs.rs     the API reference (docs/api/*.md, built in), served at /llms.txt
 ├─ network/    HTTPS port: tls.rs · allow.rs (address ranges) · limiter.rs
 ├─ keys.rs     API keys (hashed, scoped) · caller.rs (who is calling)
 ├─ usage/      bucket.rs · store.rs · recorder.rs · summary.rs · prometheus.rs

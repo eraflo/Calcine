@@ -1308,3 +1308,44 @@ async fn aliases_answer_with_their_model() {
             .is_err()
     );
 }
+
+#[tokio::test(flavor = "multi_thread")]
+async fn the_docs_need_no_key() {
+    let h = start(any_port()).await;
+    let get = async |path: &str| {
+        h.http
+            .get(format!("{}{path}", h.base))
+            .send()
+            .await
+            .unwrap()
+    };
+
+    let index = get("/llms.txt").await;
+    assert_eq!(index.status(), StatusCode::OK);
+    let index = index.text().await.unwrap();
+    // Written for the port it's served on.
+    assert!(index.contains(&format!("({}/docs/openai.md)", h.base)));
+
+    let page = get("/docs/agents.md").await;
+    assert_eq!(page.status(), StatusCode::OK);
+    assert!(
+        page.headers()[header::CONTENT_TYPE]
+            .to_str()
+            .unwrap()
+            .starts_with("text/markdown")
+    );
+    assert!(
+        get("/llms-full.txt")
+            .await
+            .text()
+            .await
+            .unwrap()
+            .contains("# For AI agents")
+    );
+    assert_eq!(
+        get("/docs/nothing.md").await.status(),
+        StatusCode::NOT_FOUND
+    );
+    // The rest still needs one.
+    assert_eq!(get("/v1/models").await.status(), StatusCode::UNAUTHORIZED);
+}

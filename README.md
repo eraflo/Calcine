@@ -126,6 +126,11 @@ every web page you visit.
 
 ## Use the API
 
+The full reference, for people and AI agents, is in the app (**Documentation**), on the
+[website](https://eraflo.github.io/Calcine/docs/), in [docs/api](docs/api/index.md), and
+served by Calcine itself without a key: point an agent at `http://127.0.0.1:18181/llms.txt`,
+or run `calcine-cli docs`.
+
 Any OpenAI client works. Point it at Calcine and pass a key created in the app:
 
 ```python

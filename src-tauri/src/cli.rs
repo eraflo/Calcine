@@ -9,6 +9,7 @@
 //! calcine-cli geniex install
 //! calcine-cli geniex chipset [<id>|auto]
 //! calcine-cli path add|remove|status
+//! calcine-cli docs [<page>]
 //! ```
 
 use std::collections::HashSet;
@@ -38,6 +39,9 @@ Usage:
                                    Show or set the chipset models are downloaded for
   calcine-cli path add|remove|status
                                    Put calcine-cli on your PATH (the installer does)
+  calcine-cli docs [<page>]        Print the API and CLI documentation, for people
+                                   and AI agents (pages: index, openai, ollama,
+                                   management, cli, agents; all without one)
   calcine-cli --version
 
 Settings, keys and models are the app's own. --port and --network only
@@ -61,6 +65,8 @@ pub fn main(args: &[String]) -> i32 {
         ["geniex", "chipset"] => chipset(None),
         ["geniex", "chipset", id] => chipset(Some(id)),
         ["path", action] => path(action),
+        ["docs"] => docs(None),
+        ["docs", page] => docs(Some(page)),
         [other, ..] => Err(format!("unknown command {other}. Run calcine-cli --help.")),
     };
     match result {
@@ -100,6 +106,29 @@ impl ServeOptions {
         }
         Ok(parsed)
     }
+}
+
+/// The documentation, written for the port the API is set to.
+fn docs(page: Option<&str>) -> Result<(), String> {
+    use calcine_gateway::docs;
+    let port = data_dirs().map_or(calcine_gateway::settings::DEFAULT_PORT, |dirs| {
+        calcine_gateway::GatewaySettings::load(&dirs.data.join("gateway.json")).port
+    });
+    let base = format!("http://127.0.0.1:{port}");
+    let text = match page {
+        None => docs::llms_full(&base),
+        Some(name) => docs::at(
+            docs::page(name)
+                .ok_or_else(|| {
+                    let names: Vec<&str> = docs::PAGES.iter().map(|page| page.name).collect();
+                    format!("no page {name}: choose one of {}", names.join(", "))
+                })?
+                .markdown,
+            &base,
+        ),
+    };
+    print!("{text}");
+    Ok(())
 }
 
 fn data_dirs() -> Result<DataDirs, String> {
