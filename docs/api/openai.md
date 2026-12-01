@@ -63,7 +63,7 @@ GenieX and Calcine accept these besides OpenAI's:
 | `reasoning_format` | `"deepseek"` | Put the reasoning in `reasoning_content` instead of the answer |
 | `truncation` | `"auto"` | Forget the oldest messages that don't fit the model's window instead of failing. The response header `x-calcine-forgotten-messages` says how many were left out |
 | `top_k`, `min_p`, `repetition_penalty` | numbers | Samplers |
-| `compute` | `"npu"`, `"gpu"`, `"cpu"` | Where a llama.cpp (GGUF) model runs. Models from Qualcomm AI Hub always run on the NPU |
+| `compute` | `"npu"`, `"gpu"`, `"cpu"` | Where a llama.cpp (GGUF) model runs. Models from Qualcomm AI Hub always run on the NPU. Requests with an image or audio and no `compute` run on the GPU on Windows, the CPU on Linux: their encoders fail on the NPU |
 | `ngl` | number, `-1` for all | Layers offloaded (llama.cpp) |
 | `vit_compute` | `"CPU"`, `"HTP0"` | Where a llama.cpp vision model encodes images |
 | `spec_type` | `"ngram-cache"`, `"ngram-simple"`, `"ngram-map-k"`, `"ngram-map-k4v"`, `"ngram-mod"`, `"draft-simple"`, `"draft-eagle3"`, `"draft-mtp"` | Speculative decoding (llama.cpp) |

@@ -16,12 +16,12 @@ use axum::http::{StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD as BASE64;
-use calcine_core::models::Runtime;
 use serde_json::{Value, json};
 
 use crate::audio;
 use crate::caller::Caller;
 use crate::error::api_error;
+use crate::media;
 use crate::proxy::{self, elapsed_ms};
 use crate::state::AppState;
 use crate::structured;
@@ -78,7 +78,7 @@ pub async fn transcriptions(
     if pieces.is_empty() {
         return answer(&request, "");
     }
-    let unit = compute(&app, &model, request.compute.as_deref()).await;
+    let unit = media::unit(&app, &model, request.compute.as_deref()).await;
 
     let mut texts = Vec::new();
     let mut usage = (0_u64, 0_u64);
@@ -181,31 +181,6 @@ async fn read(mut multipart: Multipart) -> Result<Request, String> {
         }
     }
     Ok(request)
-}
-
-/// Where the model runs. Speech encoders hang on the NPU through llama.cpp
-/// (GenieX 0.10), so llama.cpp models listen on the GPU by default, or on
-/// the CPU while the rest runs on the NPU.
-async fn compute(app: &AppState, model: &str, asked: Option<&str>) -> Value {
-    let name = model.split_once(':').map_or(model, |(name, _)| name);
-    let runtime = app
-        .services
-        .models
-        .list()
-        .await
-        .ok()
-        .and_then(|models| models.into_iter().find(|local| local.name == name))
-        .map(|local| local.runtime);
-    if runtime != Some(Runtime::LlamaCpp) {
-        return json!({});
-    }
-    match asked {
-        Some("npu") => json!({ "compute": "npu", "vit_compute": "CPU" }),
-        Some("cpu") => json!({ "compute": "cpu" }),
-        Some("gpu") => json!({ "compute": "gpu" }),
-        _ if cfg!(windows) => json!({ "compute": "gpu" }),
-        _ => json!({ "compute": "cpu" }),
-    }
 }
 
 /// The chat request for one piece of audio.

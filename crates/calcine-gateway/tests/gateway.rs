@@ -3,7 +3,10 @@
 use std::sync::Arc;
 use std::time::Duration;
 
+use std::sync::atomic::{AtomicU32, Ordering};
+
 use calcine_core::hardware::{HardwareInfo, HardwareProbe, HardwareUsage, PowerSource};
+use calcine_core::runtime::{InferenceServer, ServerOptions, ServerState};
 use calcine_gateway::aliases::ModelAlias;
 use calcine_gateway::battery::BatterySaver;
 use calcine_gateway::usage::UsagePeriod;
@@ -1364,4 +1367,95 @@ name: using-calcine
     );
     // The rest still needs one.
     assert_eq!(get("/v1/models").await.status(), StatusCode::UNAUTHORIZED);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn images_to_gguf_models_stay_off_the_npu() {
+    let h = start(any_port()).await;
+    let token = h.key(&[KeyScope::Inference], false);
+    let image = |model: &str| {
+        json!({ "model": model, "messages": [{ "role": "user", "content": [
+            { "type": "image_url", "image_url": { "url": "data:image/png;base64,iVBORw0KGgo=" } },
+            { "type": "text", "text": "What is it?" } ] }] })
+    };
+    let compute = async |body: &Value| -> Value {
+        let reply: Value = h
+            .chat(Some(&token), body)
+            .send()
+            .await
+            .unwrap()
+            .json()
+            .await
+            .unwrap();
+        reply["mock"]["compute"].clone()
+    };
+
+    // A llama.cpp model: its image encoder would bring GenieX down on the NPU.
+    let unit = if cfg!(windows) { "gpu" } else { "cpu" };
+    assert_eq!(
+        compute(&image("google/gemma-4-E2B-it-qat-q4_0-gguf:Q4_0")).await,
+        unit
+    );
+    // The caller's choice stands.
+    let mut chosen = image("google/gemma-4-E2B-it-qat-q4_0-gguf");
+    chosen["compute"] = json!("cpu");
+    assert_eq!(compute(&chosen).await, "cpu");
+    // AI Hub models choose for themselves, and text needs nothing.
+    assert_eq!(compute(&image("qualcomm/Qwen3-4B")).await, Value::Null);
+    assert_eq!(compute(&hello(false)).await, Value::Null);
+}
+
+/// The mock's server, but its address is a dead one the first time: GenieX
+/// went down and Calcine hasn't seen it exit yet.
+struct DiedOnce {
+    inner: Arc<dyn InferenceServer>,
+    asked: AtomicU32,
+}
+
+#[async_trait::async_trait]
+impl InferenceServer for DiedOnce {
+    async fn ensure_running(&self) -> calcine_core::Result<String> {
+        if self.asked.fetch_add(1, Ordering::SeqCst) == 0 {
+            // Nothing listens on port 1.
+            return Ok("http://127.0.0.1:1".into());
+        }
+        self.inner.ensure_running().await
+    }
+
+    async fn stop(&self) -> calcine_core::Result<()> {
+        self.inner.stop().await
+    }
+
+    fn state(&self) -> tokio::sync::watch::Receiver<ServerState> {
+        self.inner.state()
+    }
+
+    fn logs(&self) -> Vec<String> {
+        self.inner.logs()
+    }
+
+    fn options(&self) -> ServerOptions {
+        self.inner.options()
+    }
+
+    async fn set_options(&self, options: ServerOptions) -> calcine_core::Result<()> {
+        self.inner.set_options(options).await
+    }
+
+    async fn complete(&self, request: &Value) -> calcine_core::Result<Value> {
+        self.inner.complete(request).await
+    }
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_request_after_genie_x_went_down_is_sent_again() {
+    let mut services = MockBackend::services();
+    services.server = Arc::new(DiedOnce {
+        inner: services.server.clone(),
+        asked: AtomicU32::new(0),
+    });
+    let h = start_with(any_port(), services).await;
+    let token = h.key(&[KeyScope::Inference], false);
+    let response = h.chat(Some(&token), &hello(false)).send().await.unwrap();
+    assert_eq!(response.status(), StatusCode::OK);
 }

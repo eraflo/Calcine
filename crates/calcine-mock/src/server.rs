@@ -150,6 +150,8 @@ async fn chat_completions(Json(request): Json<Value>) -> Response {
     let think = request["enable_think"].as_bool().unwrap_or(true);
     // Reported like GenieX does; it follows the power mode, as in `complete`.
     let speed = mode_speed(request["power_mode"].as_str().unwrap_or("burst"));
+    // Where GenieX was asked to run it, for the gateway's tests.
+    let compute = request["compute"].clone();
     let reasoning = if think {
         "The user wants a demo reply. I'll answer briefly and mention the mock backend."
     } else {
@@ -187,6 +189,7 @@ async fn chat_completions(Json(request): Json<Value>) -> Response {
             }],
             "usage": usage(&reply),
             "timings": { "prompt_ms": 30.0, "predicted_per_second": speed },
+            "mock": { "compute": compute },
         }))
         .into_response();
     }

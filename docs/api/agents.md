@@ -198,9 +198,8 @@ Check: `choices[0].message.content` parses as JSON and matches the schema.
 
 ### Images
 
-Send the image as a base64 `data:` URL, with `"compute": "gpu"`: vision
-models can hang when they encode images on the NPU. File paths and `http(s)`
-URLs are refused. Shrink photos to about 1,000 pixels on their longer side
+Send the image as a base64 `data:` URL; Calcine runs the image encoder
+where it works (not on the NPU). File paths and `http(s)` URLs are refused. Shrink photos to about 1,000 pixels on their longer side
 first, if you can: they're faster.
 
 ```python
@@ -213,7 +212,7 @@ body = {
         {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{image}"}},
         {"type": "text", "text": "What is in this picture?"},
     ]}],
-    "compute": "gpu", "enable_think": False, "max_tokens": 512,
+    "enable_think": False, "max_tokens": 512,
 }
 request = urllib.request.Request(
     "http://127.0.0.1:18181/v1/chat/completions", data=json.dumps(body).encode(),

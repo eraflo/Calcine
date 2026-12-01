@@ -19,6 +19,7 @@ pub mod docs;
 mod error;
 pub mod keys;
 pub mod log;
+mod media;
 pub mod network;
 pub mod ollama;
 mod proxy;
