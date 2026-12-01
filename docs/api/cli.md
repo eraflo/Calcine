@@ -16,7 +16,7 @@ installs it in `/usr/bin`.
 | `calcine-cli geniex install` | Install the GenieX version Calcine was tested with (downloaded from Qualcomm, checked) |
 | `calcine-cli geniex chipset` | Show the chipset models are downloaded for, and the known ones |
 | `calcine-cli geniex chipset <id>` / `auto` | Set it, or let GenieX detect it again |
-| `calcine-cli docs [<page>]` | Print this documentation (`index`, `openai`, `ollama`, `management`, `cli`, `agents`; all of it without a page) |
+| `calcine-cli docs [<page>]` | Print this documentation (`index`, `openai`, `ollama`, `management`, `cli`, `skill`; all of it without a page) |
 | `calcine-cli path add` / `remove` / `status` | Put `calcine-cli` on the account's `PATH`, take it off, or check (Windows; the Linux package installs it in `/usr/bin`) |
 | `calcine-cli --version` | The version |
 

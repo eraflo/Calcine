@@ -20,7 +20,7 @@ export const PAGES = [
     summary: "Downloading and removing models, following downloads, Prometheus metrics",
   },
   { name: "cli", summary: "calcine-cli: serving the API, API keys, installing GenieX" },
-  { name: "agents", summary: "The using-calcine skill: the steps, checks and fixes for AI agents" },
+  { name: "skill", summary: "The using-calcine skill: the steps, checks and fixes for AI agents" },
 ] as const;
 
 /** `markdown` is the page to read; `source` the file, with the skill's front matter. */
@@ -28,7 +28,7 @@ export type Page = { name: string; summary: string; markdown: string; source: st
 
 /** The skill's folder name, as in its `name`. */
 export const SKILL_NAME = "using-calcine";
-const SKILL_PAGE = "agents";
+const SKILL_PAGE = "skill";
 
 /** A page without its front matter (the skill's `name` and `description`). */
 export const withoutFrontMatter = (markdown: string) =>

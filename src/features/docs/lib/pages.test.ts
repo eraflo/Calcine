@@ -9,7 +9,7 @@ describe("the reference", () => {
       "ollama",
       "management",
       "cli",
-      "agents",
+      "skill",
     ]);
     for (const page of DOC_PAGES) {
       expect(page.markdown.length, page.name).toBeGreaterThan(200);

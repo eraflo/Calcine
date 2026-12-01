@@ -42,7 +42,7 @@ describe("the website's documentation", () => {
     const index = llmsTxt(pages);
     expect(index.startsWith("# Calcine\n\n> ")).toBe(true);
     expect(index).toContain(`(${SITE}/skill/using-calcine/SKILL.md)`);
-    expect(index).toContain(`- [Using Calcine](${SITE}/docs/agents.md): `);
+    expect(index).toContain(`- [Using Calcine](${SITE}/docs/skill.md): `);
     expect(llmsFull(pages)).toContain("# Command line: `calcine-cli`");
     expect(llmsFull(pages)).not.toContain("name: using-calcine");
   });

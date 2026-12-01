@@ -10,7 +10,7 @@ const files = import.meta.glob<string>("/docs/api/*.md", {
 });
 
 /** In reading order, as in `calcine-gateway/src/docs.rs`. */
-export const PAGE_NAMES = ["index", "openai", "ollama", "management", "cli", "agents"] as const;
+export const PAGE_NAMES = ["index", "openai", "ollama", "management", "cli", "skill"] as const;
 export type PageName = (typeof PAGE_NAMES)[number];
 
 export type DocPage = { name: PageName; title: string; markdown: string };

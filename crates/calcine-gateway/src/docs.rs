@@ -3,7 +3,7 @@
 //! key) and written by `calcine-cli docs` and `calcine-cli skill`, for
 //! people and AI agents alike.
 //!
-//! `agents.md` is also an Agent Skill (`SKILL.md`, with its `name` and
+//! `skill.md` is also an Agent Skill (`SKILL.md`, with its `name` and
 //! `description`): with the other pages as its `reference/` files, it's the
 //! `using-calcine` skill agents can install.
 
@@ -14,7 +14,7 @@ const WRITTEN_BASE: &str = "http://127.0.0.1:18181";
 /// The skill's folder name, as in its `name`.
 pub const SKILL_NAME: &str = "using-calcine";
 /// The page that is the skill.
-const SKILL_PAGE: &str = "agents";
+const SKILL_PAGE: &str = "skill";
 
 /// One page of the reference.
 #[derive(Debug, Clone, Copy)]
@@ -23,7 +23,7 @@ pub struct Page {
     pub name: &'static str,
     /// What it covers, for the `llms.txt` index.
     pub summary: &'static str,
-    /// The file, with the skill's front matter for `agents`.
+    /// The file, with the skill's front matter for `skill`.
     pub markdown: &'static str,
 }
 
@@ -70,9 +70,9 @@ pub const PAGES: &[Page] = &[
         markdown: include_str!("../../../docs/api/cli.md"),
     },
     Page {
-        name: "agents",
+        name: "skill",
         summary: "The using-calcine skill: the steps, checks and fixes for AI agents",
-        markdown: include_str!("../../../docs/api/agents.md"),
+        markdown: include_str!("../../../docs/api/skill.md"),
     },
 ];
 

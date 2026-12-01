@@ -42,7 +42,7 @@ Usage:
                                    Put calcine-cli on your PATH (the installer does)
   calcine-cli docs [<page>]        Print the API and CLI documentation, for people
                                    and AI agents (pages: index, openai, ollama,
-                                   management, cli, agents; all without one)
+                                   management, cli, skill; all without one)
   calcine-cli skill <folder>       Install the using-calcine skill for AI agents in
                                    a skills folder (e.g. ~/.claude/skills)
   calcine-cli --version

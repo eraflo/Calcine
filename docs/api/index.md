@@ -104,4 +104,4 @@ Errors use OpenAI's shape:
 - [Ollama-compatible API](ollama.md): for apps made for Ollama
 - [Management API and metrics](management.md): download and remove models, follow downloads, Prometheus counters
 - [Command line](cli.md): `calcine-cli`
-- [For AI agents](agents.md): how to use Calcine step by step
+- [Using Calcine, for AI agents](skill.md): the using-calcine skill, step by step

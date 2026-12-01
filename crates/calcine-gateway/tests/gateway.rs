@@ -1329,7 +1329,7 @@ async fn the_docs_need_no_key() {
     // Written for the port it's served on.
     assert!(index.contains(&format!("({}/docs/openai.md)", h.base)));
 
-    let page = get("/docs/agents.md").await;
+    let page = get("/docs/skill.md").await;
     assert_eq!(page.status(), StatusCode::OK);
     assert!(
         page.headers()[header::CONTENT_TYPE]
@@ -1358,7 +1358,7 @@ name: using-calcine
         StatusCode::OK
     );
     assert_eq!(
-        get("/skill/reference/agents.md").await.status(),
+        get("/skill/reference/skill.md").await.status(),
         StatusCode::NOT_FOUND
     );
     assert_eq!(
