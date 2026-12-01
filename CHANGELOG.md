@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.3.1 (2026-12-01)
+
+### Models
+
+- **Find out which models can be downloaded.** `calcine-cli models search <words>` lists the
+  models that can be downloaded: Qualcomm AI Hub models built for this chipset (NPU) and
+  Hugging Face GGUF models. `calcine-cli models info <model>` says whether a name or a link
+  can be downloaded here, and why not: built for other chipsets only, no GGUF file, a missing
+  precision, a license to accept. `models list`, `models available` and `models pull` (with
+  its progress) complete the group, with `--json` for scripts and agents. The local API has
+  the same: `GET /calcine/v1/search`, `/calcine/v1/lookup` and `/calcine/v1/catalog`, and the
+  agent skill checks a model before downloading it. (3647b03)
+
 ## 1.3.0 (2026-12-01)
 
 ### New

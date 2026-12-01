@@ -392,4 +392,61 @@ mod bench_tests {
             .unwrap();
         assert_eq!(services.bench.history().len(), 1);
     }
+
+    #[tokio::test]
+    async fn tells_whether_a_model_can_be_downloaded() {
+        let services = MockBackend::services();
+        let look = async |input: &str| services.lookup_model(input).await.unwrap();
+
+        // In this chipset's AI Hub catalog, and installed.
+        let npu = look("qualcomm/Qwen3-4B").await;
+        assert!(npu.downloadable && npu.installed);
+        assert_eq!(npu.hub, calcine_core::models::ModelHub::AiHub);
+        // Built for another chipset only.
+        let other = look("qualcomm/Phi-3.5-Mini-Instruct").await;
+        assert!(!other.downloadable);
+        assert_eq!(other.chipsets, ["8gen3"]);
+        assert!(other.note.unwrap().contains("other chipsets"));
+        assert!(!look("qualcomm/Nothing").await.downloadable);
+
+        // Hugging Face: its precisions, by name or link.
+        let gguf = look("https://huggingface.co/unsloth/Qwen3-4B-GGUF").await;
+        assert!(gguf.downloadable && !gguf.installed);
+        assert_eq!(gguf.precisions.len(), 4);
+        assert!(look("unsloth/Qwen3-4B-GGUF:Q8_0").await.downloadable);
+        let missing_precision = look("unsloth/Qwen3-4B-GGUF:Q2_K").await;
+        assert!(!missing_precision.downloadable);
+        assert!(
+            missing_precision
+                .note
+                .unwrap()
+                .contains("no Q2_K precision")
+        );
+        let missing = look("someone/missing-model").await;
+        assert!(!missing.downloadable);
+        assert!(missing.note.unwrap().contains("doesn't have this model"));
+    }
+
+    #[tokio::test]
+    async fn searches_both_hubs() {
+        let services = MockBackend::services();
+        let found = services.search_models("qwen3 4b", 10).await.unwrap();
+        let names: Vec<&str> = found
+            .ai_hub
+            .iter()
+            .map(|model| model.name.as_str())
+            .collect();
+        assert_eq!(
+            names,
+            ["qualcomm/Qwen3-4B", "qualcomm/Qwen3-VL-4B-Instruct"]
+        );
+        assert!(found.chipset.is_some());
+        // No words: this chipset's AI Hub models.
+        assert_eq!(
+            services.search_models("", 10).await.unwrap().ai_hub.len(),
+            4
+        );
+        let gguf = services.search_models("gguf", 3).await.unwrap();
+        assert!(!gguf.hugging_face.is_empty() && gguf.hugging_face.len() <= 3);
+    }
 }

@@ -180,6 +180,8 @@ calcine-cli serve                        # until Ctrl+C
 calcine-cli serve --network              # also other devices, over HTTPS
 calcine-cli geniex install               # GenieX, checked like on first launch
 calcine-cli geniex chipset               # which chipset models are downloaded for
+calcine-cli models search qwen3          # what can be downloaded, and from where
+calcine-cli models pull qualcomm/Qwen3-4B
 ```
 
 ## How it works

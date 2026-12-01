@@ -1459,3 +1459,42 @@ async fn a_request_after_genie_x_went_down_is_sent_again() {
     let response = h.chat(Some(&token), &hello(false)).send().await.unwrap();
     assert_eq!(response.status(), StatusCode::OK);
 }
+
+#[tokio::test(flavor = "multi_thread")]
+async fn tells_which_models_can_be_downloaded() {
+    let h = start(any_port()).await;
+    let manage = h.key(&[KeyScope::Inference, KeyScope::Manage], false);
+    let chat = h.key(&[KeyScope::Inference], false);
+    let get = async |path: &str, token: &str| {
+        h.http
+            .get(format!("{}{path}", h.base))
+            .bearer_auth(token)
+            .send()
+            .await
+            .unwrap()
+    };
+    let json = async |path: &str| -> Value { get(path, &manage).await.json().await.unwrap() };
+
+    let catalog = json("/calcine/v1/catalog").await;
+    assert_eq!(catalog["models"].as_array().unwrap().len(), 4);
+    let all = json("/calcine/v1/catalog?all=true").await;
+    assert_eq!(all["models"].as_array().unwrap().len(), 5);
+
+    let found = json("/calcine/v1/search?q=qwen3%204b").await;
+    assert_eq!(found["aiHub"][0]["name"], "qualcomm/Qwen3-4B");
+
+    let lookup = json("/calcine/v1/lookup?model=unsloth/Qwen3-4B-GGUF").await;
+    assert_eq!(lookup["downloadable"], true);
+    assert_eq!(lookup["precisions"][0]["recommended"], true);
+    let other = json("/calcine/v1/lookup?model=qualcomm/Phi-3.5-Mini-Instruct").await;
+    assert_eq!(other["downloadable"], false);
+    assert_eq!(other["chipsets"][0], "8gen3");
+
+    let invalid = get("/calcine/v1/lookup?model=", &manage).await;
+    assert_eq!(invalid.status(), StatusCode::BAD_REQUEST);
+    // Browsing hubs to download goes with downloading: the manage right.
+    assert_eq!(
+        get("/calcine/v1/catalog", &chat).await.status(),
+        StatusCode::FORBIDDEN
+    );
+}

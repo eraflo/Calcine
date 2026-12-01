@@ -270,11 +270,22 @@ Answers `{"text": "..."}`.
 Only with the user's agreement: models weigh hundreds of megabytes to several
 gigabytes. It needs a key with the "Manage models" right.
 
-1. `POST /calcine/v1/models/pull` with `{"model": "qualcomm/Qwen3-4B"}`:
-   answers `202 {"jobId": 7}`.
-2. Every 10 seconds, `GET /calcine/v1/jobs` and find that `id`.
-3. Check: `state.state` is `succeeded`. `failed` comes with a `message`: report
-   it. Then go back to step 2.
+1. Find one: `GET /calcine/v1/search?q=qwen3 4b` lists those that can be
+   downloaded, on Qualcomm AI Hub for this chipset (`aiHub`: NPU, prefer
+   these) and on Hugging Face (`huggingFace`: GGUF).
+2. Check it: `GET /calcine/v1/lookup?model=<name>`. Only go on when
+   `downloadable` is `true`; otherwise `note` says why. Hugging Face models
+   list their `precisions` with their size: the recommended one comes first.
+3. `POST /calcine/v1/models/pull` with `{"model": "<name>"}`: answers
+   `202 {"jobId": 7}`.
+4. Every 10 seconds, `GET /calcine/v1/jobs` and find that `id`.
+5. Check: `state.state` is `succeeded`, then the model is in `/v1/models`:
+   go back to [step 2](#2-the-key-works-and-a-model-is-chosen). `failed` comes
+   with a `message`: report it.
+
+With a shell, `calcine-cli models search <words>`, `calcine-cli models info
+<name>` and `calcine-cli models pull <name>` do the same (`--json` for the
+API's JSON), without a key.
 
 ## Don't
 
