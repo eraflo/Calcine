@@ -15,7 +15,7 @@ export const messages = defineMessages({
     noLimit: "No limit",
     mode: "Power mode",
     modeHint:
-      "No effect for now: GenieX 0.12 runs at the same speed and draw in every mode (measured). Kept for later versions.",
+      "No effect for now: measured with GenieX 0.12 on a Snapdragon X Elite, every mode ran at the same speed and draw. Kept for later versions.",
     onMains: "On mains",
     onBattery: "On battery ({percent}%)",
     onBatteryUnknown: "On battery",
@@ -39,7 +39,7 @@ export const messages = defineMessages({
     noLimit: "Sans limite",
     mode: "Mode d'alimentation",
     modeHint:
-      "Sans effet pour l'instant : GenieX 0.12 tourne à la même vitesse et la même puissance dans tous les modes (mesuré). Gardé pour les prochaines versions.",
+      "Sans effet pour l'instant : mesuré avec GenieX 0.12 sur un Snapdragon X Elite, tous les modes tournaient à la même vitesse et la même puissance. Gardé pour les prochaines versions.",
     onMains: "Sur secteur",
     onBattery: "Sur batterie ({percent} %)",
     onBatteryUnknown: "Sur batterie",
