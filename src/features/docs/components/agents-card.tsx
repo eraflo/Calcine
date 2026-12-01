@@ -4,7 +4,10 @@ import { useT } from "@/i18n";
 import { fullText } from "../lib/pages";
 import { messages } from "../messages";
 
-/** Where an AI agent finds the documentation, and all of it to paste. */
+/** Installs the skill where Claude Code looks; other agents have their own folder. */
+const SKILL_COMMAND = "calcine-cli skill ~/.claude/skills";
+
+/** Where an AI agent finds the documentation, the skill, and all of it to paste. */
 export function AgentsCard({ base }: { base: string }) {
   const t = useT(messages);
   const index = `${base}/llms.txt`;
@@ -22,9 +25,15 @@ export function AgentsCard({ base }: { base: string }) {
         <CopyButton value={index} className="size-8" />
         <CopyButton value={fullText(base)} label={t("copyAll")} className="ml-auto" />
       </div>
-      <p className="text-xs text-muted-foreground">
-        {t("cliHint")} <code className="font-mono">calcine-cli docs</code>
-      </p>
+      <div className="flex flex-col gap-1.5 border-t pt-3">
+        <p className="text-xs text-muted-foreground">{t("skillHint")}</p>
+        <div className="flex flex-wrap items-center gap-2">
+          <code className="flex h-8 min-w-0 items-center rounded-md border bg-background px-2.5 font-mono text-xs">
+            <span className="truncate">{SKILL_COMMAND}</span>
+          </code>
+          <CopyButton value={SKILL_COMMAND} className="size-8" />
+        </div>
+      </div>
     </section>
   );
 }

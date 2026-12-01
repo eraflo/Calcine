@@ -10,7 +10,8 @@ export const messages = defineMessages({
     agentsHint:
       "Give an agent this address: it lists every page, without an API key. Or paste everything at once.",
     copyAll: "Copy everything",
-    cliHint: "In a terminal:",
+    skillHint:
+      "Agents that use skills (Claude, Codex…) follow Calcine best with the using-calcine skill: the steps, a check for each, and what to do on each error. Install it in the agent's skills folder:",
     website: "Open on the website",
   },
   fr: {
@@ -22,7 +23,8 @@ export const messages = defineMessages({
     agentsHint:
       "Donnez cette adresse à un agent : elle liste toutes les pages, sans clé d'API. Ou collez tout d'un coup.",
     copyAll: "Tout copier",
-    cliHint: "Dans un terminal :",
+    skillHint:
+      "Les agents qui utilisent des skills (Claude, Codex…) suivent Calcine au mieux avec la skill using-calcine : les étapes, une vérification pour chacune et quoi faire à chaque erreur. Installez-la dans le dossier de skills de l'agent :",
     website: "Ouvrir sur le site",
   },
 });

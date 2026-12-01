@@ -19,11 +19,16 @@ pub fn router() -> Router<Arc<AppState>> {
         .route("/llms.txt", get(index))
         .route("/llms-full.txt", get(full))
         .route("/docs/{page}", get(page))
+        .route("/skill/SKILL.md", get(skill))
+        .route("/skill/reference/{page}", get(skill_reference))
 }
 
 /// Whether `path` is the documentation (public).
 pub fn is_docs(path: &str) -> bool {
-    path == "/llms.txt" || path == "/llms-full.txt" || path.starts_with("/docs/")
+    path == "/llms.txt"
+        || path == "/llms-full.txt"
+        || path.starts_with("/docs/")
+        || path.starts_with("/skill/")
 }
 
 async fn index(
@@ -49,13 +54,47 @@ async fn page(
     Path(name): Path<String>,
 ) -> Response {
     match docs::page(&name) {
-        Some(page) => markdown(docs::at(page.markdown, &base(&app, listener, &headers))),
+        Some(page) => markdown(docs::at(page.body(), &base(&app, listener, &headers))),
         None => api_error(
             StatusCode::NOT_FOUND,
             "invalid_request_error",
             "no such page: see /llms.txt",
         ),
     }
+}
+
+/// The `using-calcine` skill, as agents install it.
+async fn skill(
+    State(app): State<Arc<AppState>>,
+    Extension(listener): Extension<Listener>,
+    headers: HeaderMap,
+) -> Response {
+    skill_file(&app, listener, &headers, "SKILL.md")
+}
+
+async fn skill_reference(
+    State(app): State<Arc<AppState>>,
+    Extension(listener): Extension<Listener>,
+    headers: HeaderMap,
+    Path(name): Path<String>,
+) -> Response {
+    skill_file(&app, listener, &headers, &format!("reference/{name}"))
+}
+
+fn skill_file(app: &AppState, listener: Listener, headers: &HeaderMap, path: &str) -> Response {
+    docs::skill_files(&base(app, listener, headers))
+        .into_iter()
+        .find(|(file, _)| file == path)
+        .map_or_else(
+            || {
+                api_error(
+                    StatusCode::NOT_FOUND,
+                    "invalid_request_error",
+                    "no such file: see /skill/SKILL.md",
+                )
+            },
+            |(_, text)| markdown(text),
+        )
 }
 
 /// The API's address as the caller reached it: the `Host` it sent (the

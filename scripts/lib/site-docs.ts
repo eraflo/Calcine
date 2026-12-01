@@ -20,10 +20,42 @@ export const PAGES = [
     summary: "Downloading and removing models, following downloads, Prometheus metrics",
   },
   { name: "cli", summary: "calcine-cli: serving the API, API keys, installing GenieX" },
-  { name: "agents", summary: "Step by step, for AI agents" },
+  { name: "agents", summary: "The using-calcine skill: the steps, checks and fixes for AI agents" },
 ] as const;
 
-export type Page = { name: string; summary: string; markdown: string };
+/** `markdown` is the page to read; `source` the file, with the skill's front matter. */
+export type Page = { name: string; summary: string; markdown: string; source: string };
+
+/** The skill's folder name, as in its `name`. */
+export const SKILL_NAME = "using-calcine";
+const SKILL_PAGE = "agents";
+
+/** A page without its front matter (the skill's `name` and `description`). */
+export const withoutFrontMatter = (markdown: string) =>
+  markdown.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n\s*/, "");
+
+/** Links to pages (`](openai.md)`, `](cli.md#keys)`) pointed at `target(name)`. */
+function relink(markdown: string, names: Set<string>, target: (name: string) => string): string {
+  return markdown.replace(/\]\(([a-z]+)\.md(#[^)]*)?\)/g, (link, name: string, anchor = "") =>
+    names.has(name) ? `](${target(name)}${anchor})` : link,
+  );
+}
+
+/** The skill's files, like `calcine-cli skill` writes them: `SKILL.md`, then
+ * each other page in `reference/`, with the links between them adjusted. */
+export function skillFiles(pages: Page[]): [path: string, text: string][] {
+  const names = new Set(pages.map((page) => page.name));
+  const skill = pages.find((page) => page.name === SKILL_PAGE);
+  const references = pages
+    .filter((page) => page.name !== SKILL_PAGE)
+    .map((page): [string, string] => [
+      `reference/${page.name}.md`,
+      relink(page.source, names, (name) => (name === SKILL_PAGE ? "../SKILL.md" : `${name}.md`)),
+    ]);
+  return skill
+    ? [["SKILL.md", relink(skill.source, names, (name) => `reference/${name}.md`)], ...references]
+    : references;
+}
 
 /** The first heading, as plain text. */
 export const titleOf = (markdown: string) =>
@@ -38,6 +70,8 @@ export function llmsTxt(pages: Page[]): string {
     "# Calcine",
     "",
     "> Calcine runs language models on PCs with a Qualcomm NPU (Windows and Linux) and serves them on this machine through an OpenAI-compatible API, an Ollama-compatible API and a management API. Requests need an API key (`Authorization: Bearer calcine_…`). A running Calcine serves this documentation too, at http://127.0.0.1:18181/llms.txt.",
+    "",
+    `AI agents: start with the [using-calcine skill](${SITE}/skill/${SKILL_NAME}/SKILL.md): the workflow, a check for each step and what to do on each error. Install it with \`calcine-cli skill <skills folder>\`.`,
     "",
     "## Reference",
     "",

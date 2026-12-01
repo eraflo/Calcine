@@ -1340,7 +1340,23 @@ async fn the_docs_need_no_key() {
             .text()
             .await
             .unwrap()
-            .contains("# For AI agents")
+            .contains("# Using Calcine")
+    );
+    // The skill, as agents install it.
+    let skill = get("/skill/SKILL.md").await.text().await.unwrap();
+    assert!(skill.starts_with(
+        "---
+name: using-calcine
+"
+    ));
+    assert!(skill.contains("(reference/openai.md)"));
+    assert_eq!(
+        get("/skill/reference/openai.md").await.status(),
+        StatusCode::OK
+    );
+    assert_eq!(
+        get("/skill/reference/agents.md").await.status(),
+        StatusCode::NOT_FOUND
     );
     assert_eq!(
         get("/docs/nothing.md").await.status(),

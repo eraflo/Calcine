@@ -18,8 +18,13 @@ export type DocPage = { name: PageName; title: string; markdown: string };
 /** The address the pages are written with. */
 export const WRITTEN_BASE = "http://127.0.0.1:18181";
 
+/** A page without its front matter (the skill's `name` and `description`). */
+export function withoutFrontMatter(markdown: string): string {
+  return markdown.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n\s*/, "");
+}
+
 export const DOC_PAGES: DocPage[] = PAGE_NAMES.map((name) => {
-  const markdown = files[`/docs/api/${name}.md`] ?? "";
+  const markdown = withoutFrontMatter(files[`/docs/api/${name}.md`] ?? "");
   const title = (/^# (.+)$/m.exec(markdown)?.[1] ?? name).replaceAll("`", "");
   return { name, title, markdown };
 });

@@ -26,7 +26,8 @@ describe("the reference", () => {
       "see http://127.0.0.1:18190/v1",
     );
     const full = fullText("http://127.0.0.1:18190");
-    expect(full).toContain("# For AI agents");
+    expect(full).toContain("# Using Calcine");
+    expect(full).not.toContain("name: using-calcine");
     expect(full).not.toContain("18181/");
   });
 

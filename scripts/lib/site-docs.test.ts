@@ -1,11 +1,20 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { llmsFull, llmsTxt, PAGES, type Page, pageHtml, SITE } from "./site-docs";
+import {
+  llmsFull,
+  llmsTxt,
+  PAGES,
+  type Page,
+  pageHtml,
+  SITE,
+  skillFiles,
+  withoutFrontMatter,
+} from "./site-docs";
 
-const pages: Page[] = PAGES.map((page) => ({
-  ...page,
-  markdown: readFileSync(`docs/api/${page.name}.md`, "utf8"),
-}));
+const pages: Page[] = PAGES.map((page) => {
+  const source = readFileSync(`docs/api/${page.name}.md`, "utf8");
+  return { ...page, source, markdown: withoutFrontMatter(source) };
+});
 
 describe("the website's documentation", () => {
   it("covers every page, in the gateway's order", () => {
@@ -32,9 +41,27 @@ describe("the website's documentation", () => {
   it("gives agents an index and everything in one file", () => {
     const index = llmsTxt(pages);
     expect(index.startsWith("# Calcine\n\n> ")).toBe(true);
-    expect(index).toContain(
-      `- [For AI agents](${SITE}/docs/agents.md): Step by step, for AI agents`,
-    );
+    expect(index).toContain(`(${SITE}/skill/using-calcine/SKILL.md)`);
+    expect(index).toContain(`- [Using Calcine](${SITE}/docs/agents.md): `);
     expect(llmsFull(pages)).toContain("# Command line: `calcine-cli`");
+    expect(llmsFull(pages)).not.toContain("name: using-calcine");
+  });
+
+  it("publishes the skill as calcine-cli installs it", () => {
+    const files = Object.fromEntries(skillFiles(pages));
+    expect(Object.keys(files)).toEqual([
+      "SKILL.md",
+      "reference/index.md",
+      "reference/openai.md",
+      "reference/ollama.md",
+      "reference/management.md",
+      "reference/cli.md",
+    ]);
+    expect(files["SKILL.md"]).toMatch(/^---
+name: using-calcine
+/);
+    expect(files["SKILL.md"]).toContain("[openai.md](reference/openai.md)");
+    expect(files["SKILL.md"]).toContain("(#download-a-model)");
+    expect(files["reference/index.md"]).toContain("](../SKILL.md)");
   });
 });
