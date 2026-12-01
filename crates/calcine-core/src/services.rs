@@ -11,7 +11,10 @@ use crate::bench::{
 use crate::context::{ContextMeter, ContextUsage};
 use crate::hardware::HardwareProbe;
 use crate::jobs::{JobCtx, JobId, JobKind, JobManager, JobPhase, JobProgress, JobState, JobStep};
-use crate::models::{ComputeUnit, ModelCatalog, ModelDirectory, ModelKey, ModelStore, PullRequest};
+use crate::models::{
+    ComputeUnit, ModelCatalog, ModelDirectory, ModelKey, ModelLookup, ModelSearch, ModelStore,
+    PullRequest,
+};
 use crate::runtime::{
     InferenceServer, InstallSource, RuntimeInstaller, RuntimeManager, ServerState,
 };
@@ -233,6 +236,24 @@ impl Services {
 
     /// Delete models or precisions. Stops `geniex serve` first: Windows
     /// can't delete the files of a loaded model.
+    /// Whether `input` (a name or a link) can be downloaded here, and what
+    /// it offers.
+    pub async fn lookup_model(&self, input: &str) -> Result<ModelLookup> {
+        crate::models::lookup(
+            input,
+            self.models.as_ref(),
+            self.catalog.as_ref(),
+            self.directory.as_ref(),
+        )
+        .await
+    }
+
+    /// Downloadable models matching `query`, on Qualcomm AI Hub (for this
+    /// chipset) and Hugging Face.
+    pub async fn search_models(&self, query: &str, limit: u32) -> Result<ModelSearch> {
+        crate::models::search(query, limit, self.catalog.as_ref(), self.directory.as_ref()).await
+    }
+
     pub async fn remove_models(&self, keys: &[ModelKey]) -> Result<()> {
         self.server.stop().await?;
         self.models.remove(keys).await

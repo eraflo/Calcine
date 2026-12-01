@@ -28,6 +28,47 @@ The installed models, with more than `/v1/models`:
 `runtime` is `qairt` (Qualcomm AI Hub, NPU) or `llama_cpp` (GGUF: NPU, GPU or
 CPU); `modelType` is `llm` or `vlm` (vision).
 
+### `GET /calcine/v1/catalog`
+
+Qualcomm AI Hub models built for this chipset: they run on the NPU.
+`?all=true` lists every chipset's, with the chipsets each is built for.
+
+```json
+{ "chipset": "Snapdragon X Elite", "models": [
+  { "name": "qualcomm/Qwen3-4B", "modelType": "llm", "chipsets": [] } ] }
+```
+
+### `GET /calcine/v1/search?q=<words>`
+
+Models that can be downloaded: AI Hub models for this chipset whose name has
+every word, and Hugging Face GGUF models (NPU, GPU or CPU), most downloaded
+first (`&limit=`, 20 by default). An empty `q` lists AI Hub's.
+
+```json
+{ "chipset": "Snapdragon X Elite",
+  "aiHub": [ { "name": "qualcomm/Qwen3-4B", "modelType": "llm", "chipsets": [] } ],
+  "huggingFace": [ { "name": "unsloth/Qwen3-4B-GGUF", "hub": "hugging_face", "modelType": "llm",
+                     "downloads": 602557, "likes": 120, "updatedAt": "2026-05-02T10:00:00Z",
+                     "gated": false } ] }
+```
+
+### `GET /calcine/v1/lookup?model=<name or link>`
+
+Whether a model can be downloaded here, before downloading it:
+
+```json
+{ "name": "unsloth/Qwen3-4B-GGUF", "hub": "hugging_face", "downloadable": true,
+  "installed": false, "note": null, "modelType": "llm",
+  "precisions": [ { "name": "Q4_0", "sizeBytes": 2400000000, "recommended": true } ],
+  "chipsets": [], "gated": false }
+```
+
+`downloadable` is `false` with a `note` saying why: an AI Hub model built for
+other chipsets only (listed in `chipsets`), a Hugging Face repository that
+doesn't exist or has no GGUF file, a precision it doesn't have. `gated` models
+need their license accepted on Hugging Face first. ModelScope and Docker Hub
+models can't be checked: `downloadable` is `true`, with a note.
+
 ### `POST /calcine/v1/models/pull`
 
 Download a model, as Calcine's Discover page does. `model` takes a name

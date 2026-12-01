@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use axum::extract::{Path, State};
+use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use axum::routing::{delete, get, post};
@@ -22,6 +22,9 @@ pub fn router() -> Router<Arc<AppState>> {
         .route("/calcine/v1/models/pull", post(pull))
         .route("/calcine/v1/models/{*key}", delete(remove))
         .route("/calcine/v1/jobs", get(jobs))
+        .route("/calcine/v1/catalog", get(catalog))
+        .route("/calcine/v1/search", get(search))
+        .route("/calcine/v1/lookup", get(lookup))
 }
 
 fn forbidden() -> Response {
@@ -129,4 +132,95 @@ async fn jobs(State(app): State<Arc<AppState>>, Extension(caller): Extension<Cal
         return forbidden();
     }
     Json(app.services.jobs.list()).into_response()
+}
+
+/// A service failure, in the OpenAI error format.
+fn failed(err: &calcine_core::Error) -> Response {
+    use calcine_core::ErrorKind;
+    let status = match err.kind() {
+        ErrorKind::InvalidInput => StatusCode::BAD_REQUEST,
+        ErrorKind::RuntimeNotFound => StatusCode::SERVICE_UNAVAILABLE,
+        _ => StatusCode::BAD_GATEWAY,
+    };
+    let kind = if status == StatusCode::BAD_REQUEST {
+        "invalid_request_error"
+    } else {
+        "server_error"
+    };
+    api_error(status, kind, &err.to_string())
+}
+
+#[derive(Deserialize)]
+struct CatalogQuery {
+    /// Every chipset's models, not only this one's.
+    #[serde(default)]
+    all: bool,
+}
+
+/// Qualcomm AI Hub models that run on this chipset's NPU (all of them with
+/// `?all=true`).
+async fn catalog(
+    State(app): State<Arc<AppState>>,
+    Extension(caller): Extension<Caller>,
+    Query(query): Query<CatalogQuery>,
+) -> Response {
+    if !caller.can_manage() {
+        return forbidden();
+    }
+    match app.services.catalog.aihub(query.all).await {
+        Ok(catalog) => Json(catalog).into_response(),
+        Err(err) => failed(&err),
+    }
+}
+
+#[derive(Deserialize)]
+struct SearchQuery {
+    #[serde(default)]
+    q: String,
+    #[serde(default = "default_limit")]
+    limit: u32,
+}
+
+const fn default_limit() -> u32 {
+    20
+}
+
+/// Downloadable models matching `q`, on AI Hub (this chipset) and Hugging Face.
+async fn search(
+    State(app): State<Arc<AppState>>,
+    Extension(caller): Extension<Caller>,
+    Query(query): Query<SearchQuery>,
+) -> Response {
+    if !caller.can_manage() {
+        return forbidden();
+    }
+    match app
+        .services
+        .search_models(&query.q, query.limit.clamp(1, 100))
+        .await
+    {
+        Ok(found) => Json(found).into_response(),
+        Err(err) => failed(&err),
+    }
+}
+
+#[derive(Deserialize)]
+struct LookupQuery {
+    /// A name (`qualcomm/Qwen3-4B`, `owner/repo:Q4_0`) or a link.
+    model: String,
+}
+
+/// Whether a model can be downloaded here, and what it offers.
+async fn lookup(
+    State(app): State<Arc<AppState>>,
+    Extension(caller): Extension<Caller>,
+    Query(query): Query<LookupQuery>,
+) -> Response {
+    if !caller.can_manage() {
+        return forbidden();
+    }
+    match app.services.lookup_model(&query.model).await {
+        Ok(found) => Json(found).into_response(),
+        Err(err) => failed(&err),
+    }
 }
