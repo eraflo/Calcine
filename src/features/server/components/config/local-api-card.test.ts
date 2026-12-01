@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isOrigin } from "./system-cards";
+import { isOrigin } from "./local-api-card";
 
 describe("isOrigin", () => {
   it("matches what the gateway accepts", () => {

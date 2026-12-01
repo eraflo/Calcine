@@ -20,6 +20,10 @@ export const messages = defineMessages({
     saved: "Saved.",
     title: "Server",
     description: "The local, OpenAI-compatible API for your other apps",
+    connectPageTitle: "Connect",
+    configTitle: "Configuration",
+    configDescription:
+      "Where apps reach the API and how models load: port, web origins, Ollama apps, aliases, local network.",
     // Status
     statusApi: "API",
     statusChecking: "Checking the local API…",
@@ -125,6 +129,10 @@ export const messages = defineMessages({
     saved: "Enregistré.",
     title: "Serveur",
     description: "L'API locale compatible OpenAI pour vos autres applications",
+    connectPageTitle: "Connexion",
+    configTitle: "Configuration",
+    configDescription:
+      "Où les applis trouvent l'API et comment les modèles se chargent : port, origines web, applis Ollama, alias, réseau local.",
     statusApi: "API",
     statusChecking: "Vérification de l'API locale…",
     statusOff: "API arrêtée",

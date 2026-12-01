@@ -8,7 +8,7 @@ import { Input, Select } from "@/components/ui/field";
 import { modelsQuery } from "@/features/library/api";
 import { useT } from "@/i18n";
 import { commands, type ModelAlias, unwrap } from "@/lib/api";
-import { gatewaySettingsQuery } from "../system-cards";
+import { gatewaySettingsQuery } from "../../../api";
 import { messages } from "./messages";
 
 /** Names apps often have built in, offered when none is used yet. */

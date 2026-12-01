@@ -57,6 +57,12 @@ export const connectionQuery = queryOptions({
   staleTime: Number.POSITIVE_INFINITY,
 });
 
+/** The API's settings: port, origins, Ollama port, network, aliases, battery saver. */
+export const gatewaySettingsQuery = {
+  queryKey: ["gateway-settings"],
+  queryFn: () => call(commands.gatewaySettings),
+};
+
 const KEPT_REQUESTS = 200;
 
 /** Mirror gateway status and request-log events into the cache. Mount once. */

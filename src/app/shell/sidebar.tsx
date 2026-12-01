@@ -151,7 +151,7 @@ function RuntimeStatus({ collapsed }: { collapsed: boolean }) {
     return (
       <Tooltip content={label} side="right">
         <Link
-          to="/hardware"
+          to="/performance/hardware"
           className="flex size-9 items-center justify-center rounded-md border bg-background/40"
           aria-label={label}
         >
@@ -162,7 +162,7 @@ function RuntimeStatus({ collapsed }: { collapsed: boolean }) {
   }
   return (
     <Link
-      to="/hardware"
+      to="/performance/hardware"
       className="flex items-center gap-2 rounded-md border bg-background/40 px-2.5 py-2 text-xs text-muted-foreground hover:text-foreground"
     >
       <StatusDot tone={tone} />

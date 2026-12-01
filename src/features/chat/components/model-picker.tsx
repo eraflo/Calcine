@@ -20,7 +20,7 @@ export function ModelPicker({
     return (
       <p className="text-sm text-muted-foreground">
         {t("noModel")}{" "}
-        <Link to="/discover" className="text-info hover:underline">
+        <Link to="/models/discover" className="text-info hover:underline">
           {t("downloadOne")}
         </Link>
       </p>

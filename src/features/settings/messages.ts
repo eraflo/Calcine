@@ -3,6 +3,8 @@ import { defineMessages } from "@/i18n";
 export const messages = defineMessages({
   en: {
     title: "Settings",
+    general: "General",
+    assistant: "Assistant",
     appearance: "Appearance",
     appearanceHint: "Calcine is designed dark-first.",
     theme: "Theme",
@@ -39,6 +41,8 @@ export const messages = defineMessages({
   },
   fr: {
     title: "Réglages",
+    general: "Général",
+    assistant: "Assistant",
     appearance: "Apparence",
     appearanceHint: "Calcine est conçu d'abord pour le thème sombre.",
     theme: "Thème",

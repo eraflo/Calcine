@@ -2,8 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Tooltip } from "@/components/ui/tooltip";
 import { powerSourceQuery } from "@/features/hardware/api";
+import { gatewaySettingsQuery } from "@/features/server/api";
 import { useT } from "@/i18n";
-import { gatewaySettingsQuery } from "../system-cards";
 import { messages } from "./messages";
 import { batteryIcon } from "./power-status";
 import { saverOf } from "./saver";
@@ -25,7 +25,7 @@ export function BatterySaverBadge() {
       content={changes.length > 0 ? t("badgeHint", { changes: changes.join(", ") }) : t("badge")}
     >
       <Link
-        to="/settings"
+        to="/settings/assistant"
         className="flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs text-success hover:bg-accent"
       >
         <Icon className="size-4" />

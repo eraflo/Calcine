@@ -27,7 +27,7 @@ export function LiveGauges() {
 
   return (
     <Link
-      to="/hardware"
+      to="/performance/hardware"
       className="flex flex-col gap-1.5 rounded-md border bg-background/40 px-2.5 py-2 hover:border-muted-foreground/40"
       aria-label={t("liveLoad")}
     >

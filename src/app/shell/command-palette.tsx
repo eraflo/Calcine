@@ -107,12 +107,15 @@ export function CommandPalette() {
               </CommandGroup>
             )}
             <CommandGroup heading={t("goTo")}>
-              {allNavigation.map(({ to, label, icon: Icon }) => (
-                <CommandItem key={to} onSelect={run(() => navigate({ to }))}>
-                  <Icon />
-                  {t(label)}
-                </CommandItem>
-              ))}
+              {allNavigation.flatMap(({ to, label, icon: Icon, tabs }) =>
+                // Every tab is a page of its own: "Models › Discover".
+                (tabs ?? [{ to, label }]).map((page) => (
+                  <CommandItem key={page.to} onSelect={run(() => navigate({ to: page.to }))}>
+                    <Icon />
+                    {tabs ? `${t(label)} › ${t(page.label)}` : t(label)}
+                  </CommandItem>
+                )),
+              )}
             </CommandGroup>
             <CommandGroup heading={t("actions")}>
               <CommandItem
@@ -135,14 +138,14 @@ export function CommandPalette() {
                   {t("startGeniex")}
                 </CommandItem>
               )}
-              <CommandItem onSelect={run(() => navigate({ to: "/server" }))}>
+              <CommandItem onSelect={run(() => navigate({ to: "/api/connect" }))}>
                 <KeyRound />
                 {t("createKey")}
               </CommandItem>
               <CommandItem
                 onSelect={run(() => {
                   useUi.getState().setImporting({ path: null });
-                  void navigate({ to: "/library" });
+                  void navigate({ to: "/models/installed" });
                 })}
               >
                 <FolderInput />
