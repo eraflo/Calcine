@@ -57,9 +57,7 @@ describe("the website's documentation", () => {
       "reference/management.md",
       "reference/cli.md",
     ]);
-    expect(files["SKILL.md"]).toMatch(/^---
-name: using-calcine
-/);
+    expect(files["SKILL.md"]).toMatch(/^---\r?\nname: using-calcine\r?\n/);
     expect(files["SKILL.md"]).toContain("[openai.md](reference/openai.md)");
     expect(files["SKILL.md"]).toContain("(#download-a-model)");
     expect(files["reference/index.md"]).toContain("](../SKILL.md)");
