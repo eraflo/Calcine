@@ -47,7 +47,7 @@ export function LibraryPage() {
             {t("import")}
           </Button>
           <Button variant="default" asChild>
-            <Link to="/discover">
+            <Link to="/models/discover">
               <Plus />
               {t("addModel")}
             </Link>
@@ -70,7 +70,7 @@ export function LibraryPage() {
           action={
             <div className="flex gap-2">
               <Button variant="default" asChild>
-                <Link to="/discover">
+                <Link to="/models/discover">
                   <Compass />
                   {t("discover")}
                 </Link>

@@ -42,7 +42,7 @@ export function Topbar() {
         <BatterySaverBadge />
         <Tooltip content={api.detail}>
           <Link
-            to="/server"
+            to="/api/connect"
             className="flex h-8 items-center gap-2 rounded-md px-2.5 text-xs text-muted-foreground hover:bg-accent hover:text-foreground"
           >
             <StatusDot tone={api.tone} />

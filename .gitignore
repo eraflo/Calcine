@@ -44,3 +44,7 @@ Desktop.ini
 # --- Local tooling ---
 .codegraph/
 *.log
+site/docs/
+site/llms.txt
+site/llms-full.txt
+site/skill/

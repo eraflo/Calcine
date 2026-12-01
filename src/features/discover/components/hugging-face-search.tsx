@@ -102,7 +102,7 @@ function ResultCard({
         </div>
         {availability.status === "installed" ? (
           <Button size="sm" variant="ghost" asChild>
-            <Link to="/library">
+            <Link to="/models/installed">
               <Check className="text-success" />
               {t("inLibrary")}
             </Link>

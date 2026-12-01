@@ -8,11 +8,10 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/field";
 import { Switch } from "@/components/ui/switch";
-import { gatewayQuery } from "@/features/server/api";
 import { defineMessages, useT } from "@/i18n";
 import { commands, unwrap } from "@/lib/api";
 import { isWindows } from "@/lib/platform";
-import { gatewaySettingsQuery } from "./system-cards";
+import { gatewayQuery, gatewaySettingsQuery } from "../../api";
 
 const strings = defineMessages({
   en: {

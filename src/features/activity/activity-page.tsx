@@ -12,6 +12,7 @@ import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip } from "@/components/ui/tooltip";
 import { gatewayQuery } from "@/features/server/api";
+import { RequestsCard } from "@/features/server/components/requests-card";
 import { useT } from "@/i18n";
 import type { UsagePeriod, UsageSummary } from "@/lib/api";
 import { usageQuery, useClearUsage } from "./api";
@@ -62,7 +63,7 @@ export function ActivityPage() {
           title={t("emptyTitle")}
           action={
             <Button asChild variant="secondary" size="sm">
-              <Link to="/server">{t("connectApp")}</Link>
+              <Link to="/api/connect">{t("connectApp")}</Link>
             </Button>
           }
         >
@@ -71,6 +72,7 @@ export function ActivityPage() {
       ) : (
         <Overview summary={summary} chosen={metric} onChoose={setMetric} />
       )}
+      <RequestsCard />
       <PrometheusCard />
       <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
         <Lock className="size-3 shrink-0" />

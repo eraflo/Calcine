@@ -1,5 +1,58 @@
 # Changelog
 
+## 1.3.0 (2026-12-01)
+
+### New
+
+- **The app in four spaces with tabs.** The sidebar goes from nine entries to four: Chat,
+  Models (Installed, Discover), API (Connect, Activity, Configuration, Documentation) and
+  Performance (Hardware, Benchmark, Energy), with Settings in sections (General, Assistant,
+  Storage, About). Everything is still there, grouped by what you're doing: the API's settings
+  moved from Settings to API › Configuration, the request log is with the activity, and energy
+  profiles have their own tab. Each tab has its own address, listed in Ctrl+K; old links still
+  open the right page. (9164968)
+- **The using-calcine skill for AI agents.** AI agents that use skills (Claude, Codex...) can
+  install Calcine's with `calcine-cli skill <skills folder>`, or read it at /skill/SKILL.md:
+  the steps to follow with a check for each, which model to choose for each task, how long to
+  wait, and what to do on each error, including a request that never comes back. Calcine's
+  llms.txt now points agents to it first. (c5f08f8)
+- **Documentation for the API and calcine-cli, for people and AI agents.** A reference of
+  Calcine's HTTP API (OpenAI, Ollama, management, metrics) and of calcine-cli, in a new
+  Documentation page in the app, on the website (eraflo.github.io/Calcine/docs) and served by
+  Calcine itself without a key: an AI agent can read http://127.0.0.1:18181/llms.txt (or
+  llms-full.txt for everything at once), or run calcine-cli docs. (701d062)
+
+### Chat
+
+- **The settings that matter first, the rest under Advanced.** The chat's settings panel shows
+  the system prompt, thinking and the style; temperature, reply length, context, output
+  format, compute unit, sampling, model loading, speculative decoding and the request preview
+  are all under Advanced, which stays open or closed as you leave it. A dot says when
+  something there differs from the defaults. (6ba9354)
+- **Search every conversation from Ctrl+K.** Type a few words in the command palette (Ctrl+K)
+  to find the conversations that contain them, in a title or a message, without minding case
+  or accents. The result opens the conversation at that message. (73b415a)
+
+### Fixes
+
+- **Images and audio no longer bring GenieX down, and the next request recovers.** A chat
+  request with an image or audio for a GGUF model (Gemma 4) made `geniex serve` exit on
+  Windows, its encoder running on the NPU: such requests now run on the GPU on Windows and the
+  CPU on Linux unless they say where, as dictation already did. And when GenieX had just gone
+  down, the request waiting behind failed too ("couldn't reach GenieX"): Calcine now starts
+  GenieX again and sends it once more. (c6b9c4b)
+- **Say which device the power mode measurement comes from.** The battery saver and the chat's
+  power mode no longer present one measurement as a general fact: "measured with GenieX 0.12
+  on a Snapdragon X Elite, every mode ran at the same speed and draw". (aeb18cf)
+- **Say in French when the quick question shortcut is taken.** The shell's English message
+  ("Ctrl+Shift+Space is already used by another app") showed as is in the French interface.
+  (9c0465d)
+- **The battery saver now saves energy.** On battery, models now write less: thinking is
+  turned off and replies stop at 512 tokens by default (both can be changed in Settings ›
+  Assistant › Battery saver). The power mode it set in 1.2.0 changes nothing with GenieX 0.12:
+  measured on battery on a Snapdragon X Elite, every mode ran at the same speed and draw. Your
+  1.2.0 setting is kept. (f7dd282)
+
 ## 1.2.0 (2026-11-27)
 
 ### Chat with your documents

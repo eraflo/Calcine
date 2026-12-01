@@ -155,7 +155,7 @@ function CatalogAction({
     case "installed":
       return (
         <Button size="sm" variant="ghost" asChild>
-          <Link to="/library">
+          <Link to="/models/installed">
             <Check className="text-success" />
             {t("inLibrary")}
           </Link>

@@ -15,7 +15,7 @@ export function WelcomePage() {
   const navigate = useNavigate();
   const finish = () => {
     markOnboarded();
-    void navigate({ to: "/library" });
+    void navigate({ to: "/models/installed" });
   };
 
   return (

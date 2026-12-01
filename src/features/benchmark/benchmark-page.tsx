@@ -5,7 +5,6 @@ import { EmptyState } from "@/components/calcine/feedback/empty-state";
 import { Page } from "@/components/calcine/layout/page";
 import { useT } from "@/i18n";
 import { benchHistoryQuery } from "./api";
-import { EnergyCard } from "./components/energy-card";
 import { HistoryCard, LeaderboardCard, SessionCard } from "./components/results-cards";
 import { RunCard } from "./components/run-card";
 import { ToolCard } from "./components/tool-card";
@@ -31,7 +30,6 @@ export function BenchmarkPage() {
           {t("noResults")}
         </EmptyState>
       )}
-      <EnergyCard />
       <LeaderboardCard history={history} />
       {sessions.length > 0 && (
         <HistoryCard

@@ -95,7 +95,9 @@ pub async fn guard(State(app): State<Arc<AppState>>, mut request: Request, next:
         return with_cors(StatusCode::NO_CONTENT.into_response(), origin.as_deref());
     }
 
-    if !PUBLIC_PATHS.contains(&request.uri().path()) {
+    let path = request.uri().path();
+    // The documentation explains how to get a key: it needs none.
+    if !PUBLIC_PATHS.contains(&path) && !crate::routes::is_docs(path) {
         match identify(&app, listener, request.headers(), peer) {
             Ok(caller) => {
                 request.extensions_mut().insert(caller);

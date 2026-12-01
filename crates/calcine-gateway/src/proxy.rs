@@ -1,7 +1,7 @@
 //! Forwarding inference requests to `geniex serve`, streaming included.
 
 use std::sync::Arc;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use axum::body::{Body, Bytes};
 use axum::http::{StatusCode, header};
@@ -16,7 +16,7 @@ use crate::error::{api_error, is_context_error, upstream_error, upstream_message
 use crate::log::{RequestEntry, RequestLog, SseUsage, Usage};
 use crate::security::sanitize;
 use crate::state::{ActiveRequest, AppState};
-use crate::{aliases, battery};
+use crate::{aliases, media};
 
 /// One request in flight: where it's logged, when it started, and its turn
 /// in the queue (released when this is dropped).
@@ -148,7 +148,7 @@ pub(crate) async fn send(
         _turn: (permit, ActiveRequest(app.clone())),
     };
 
-    let upstream = match app.services.server.ensure_running().await {
+    let mut upstream = match app.services.server.ensure_running().await {
         Ok(url) => url,
         Err(err) => {
             let message = format!("GenieX couldn't start: {err}");
@@ -160,14 +160,29 @@ pub(crate) async fn send(
             ));
         }
     };
-    let post = |body: Bytes| {
+    let post = |url: &str, body: Bytes| {
         app.http
-            .post(format!("{upstream}{upstream_path}"))
+            .post(format!("{url}{upstream_path}"))
             .header(header::CONTENT_TYPE, "application/json")
             .body(body)
             .send()
     };
-    match post(body.clone()).await {
+    let sent = match post(&upstream, body.clone()).await {
+        // GenieX went down after an earlier request (an image it couldn't
+        // encode) and Calcine hasn't seen it exit yet: wait until it has
+        // started GenieX again, then send once more. Only for a refused
+        // connection: a request that brought GenieX down isn't sent twice.
+        Err(err) if err.is_connect() => match restarted(app, &upstream).await {
+            Some(url) => {
+                tracing::info!("GenieX had stopped: sent the request again to the new one");
+                upstream = url;
+                post(&upstream, body.clone()).await
+            }
+            None => Err(err),
+        },
+        sent => sent,
+    };
+    match sent {
         Ok(response) if response.status() == StatusCode::BAD_REQUEST => {
             let bytes = response.bytes().await.unwrap_or_default();
             if !is_context_error(&bytes) {
@@ -178,7 +193,7 @@ pub(crate) async fn send(
             // reply, another client): a prompt that fits is refused. A
             // one-token request in between empties the cache.
             clear_cache(app, &upstream, json).await;
-            match post(body).await {
+            match post(&upstream, body).await {
                 Ok(response) => Ok((exchange, response)),
                 Err(_) => Ok((exchange, rebuilt(StatusCode::BAD_REQUEST, bytes))),
             }
@@ -196,8 +211,26 @@ pub(crate) async fn send(
     }
 }
 
+/// The endpoint images, audio and the battery saver apply to.
+const CHAT_PATH: &str = "/v1/chat/completions";
+
+/// GenieX at another address than `dead`, once Calcine has seen the old one
+/// exit and started it again (within 5 seconds), or `None`.
+async fn restarted(app: &AppState, dead: &str) -> Option<String> {
+    for _ in 0..25 {
+        tokio::time::sleep(Duration::from_millis(200)).await;
+        match app.services.server.ensure_running().await {
+            Ok(url) if url != dead => return Some(url),
+            Ok(_) => {}
+            Err(_) => return None,
+        }
+    }
+    None
+}
+
 /// The request GenieX should get instead, if any: an alias replaced by its
-/// model, and on battery, the battery saver's power mode.
+/// model, images and audio kept off the NPU for llama.cpp models, and on
+/// battery, the battery saver's changes.
 async fn rewrite(app: &AppState, upstream_path: &str, json: &Value) -> Option<Value> {
     let settings = app.settings();
     let mut rewritten = None;
@@ -210,8 +243,20 @@ async fn rewrite(app: &AppState, upstream_path: &str, json: &Value) -> Option<Va
         aliases::apply(&settings.model_aliases, &mut request);
         rewritten = Some(request);
     }
-    if let Some(mode) = settings.battery_power_mode
-        && battery::may_set_mode(upstream_path, json)
+    if upstream_path == CHAT_PATH {
+        let current = rewritten.as_ref().unwrap_or(json);
+        if media::has_media(current) && current.get("compute").is_none() {
+            let mut request = current.clone();
+            if let Some(object) = request.as_object_mut()
+                && media::set_default_unit(app, object).await
+            {
+                rewritten = Some(request);
+            }
+        }
+    }
+    let saver = settings.battery_saver;
+    if saver.enabled
+        && json.is_object()
         && app
             .services
             .hardware
@@ -221,10 +266,13 @@ async fn rewrite(app: &AppState, upstream_path: &str, json: &Value) -> Option<Va
             .flatten()
             .is_some_and(|source| source.on_battery)
     {
-        tracing::debug!(%mode, "on battery: running the request in the battery saver mode");
-        let mut request = rewritten.unwrap_or_else(|| json.clone());
-        request["power_mode"] = Value::String(mode);
-        rewritten = Some(request);
+        let mut request = rewritten.clone().unwrap_or_else(|| json.clone());
+        if let Some(object) = request.as_object_mut()
+            && saver.apply(upstream_path, object)
+        {
+            tracing::debug!("on battery: the battery saver shortened the request");
+            rewritten = Some(request);
+        }
     }
     rewritten
 }
