@@ -1,18 +1,18 @@
 {
   "$comment": "GenieX version Calcine was tested with and installs on first launch, per platform (downloaded from Qualcomm, checked against this SHA-256). Bumped by CI (geniex-bump workflow); values come from the official manifest at https://qaihub-public-assets.s3.us-west-2.amazonaws.com/qai-hub-geniex/manifest-<version>.json",
-  "version": "v0.12.0",
+  "version": "v0.14.0",
   "assets": {
     "windows-arm64": {
-      "name": "geniex-cli-setup-windows-arm64-v0.12.0.exe",
-      "url": "https://qaihub-public-assets.s3.us-west-2.amazonaws.com/qai-hub-geniex/geniex-cli-setup-windows-arm64-v0.12.0.exe",
-      "size": 72654512,
-      "sha256": "1d9de0144c42456cb89f7306e3f4885d5a5898def6c5dacd0f49cc91d07c10ce"
+      "name": "geniex-cli-setup-windows-arm64-v0.14.0.exe",
+      "url": "https://qaihub-public-assets.s3.us-west-2.amazonaws.com/qai-hub-geniex/geniex-cli-setup-windows-arm64-v0.14.0.exe",
+      "size": 74533654,
+      "sha256": "922268ce4521cf4b860e56af65558a6c11b91c1f8b7bd918457f4485dc8d3a49"
     },
     "linux-arm64": {
-      "name": "geniex-cli-linux-arm64-v0.12.0.tar.gz",
-      "url": "https://qaihub-public-assets.s3.us-west-2.amazonaws.com/qai-hub-geniex/geniex-cli-linux-arm64-v0.12.0.tar.gz",
-      "size": 119269551,
-      "sha256": "ae9b616cfc28b8a245479e74fb1befb63f5b33bc8cd1a6d95c83b8bedc2a19fd"
+      "name": "geniex-cli-linux-arm64-v0.14.0.tar.gz",
+      "url": "https://qaihub-public-assets.s3.us-west-2.amazonaws.com/qai-hub-geniex/geniex-cli-linux-arm64-v0.14.0.tar.gz",
+      "size": 123646137,
+      "sha256": "818081575a84d677d2bd2faa7e7c3148b62820fe9e05f7fe78540009bb4b8154"
     }
   }
 }
